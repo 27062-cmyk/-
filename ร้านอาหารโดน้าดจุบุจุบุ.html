@@ -1,0 +1,560 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>ระบบจองคิวโต๊ะ — Neon Night Party Theme</title>
+<style>
+  /* ====== Global / Theme ====== */
+  :root{
+    --bg:#06060b;
+    --card:#0e0f16;
+    --neon-pink: #ff2d95;
+    --neon-blue: #00d0ff;
+    --neon-green: #7cffb2;
+    --table-available: linear-gradient(135deg, rgba(0,208,255,0.12), rgba(255,45,149,0.08));
+    --table-booked: linear-gradient(135deg, rgba(255,45,149,0.18), rgba(255,45,149,0.06));
+    --glass: rgba(255,255,255,0.03);
+  }
+
+  html,body{
+    height:100%;
+    margin:0;
+    font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    background:
+      radial-gradient(1200px 600px at 10% 10%, rgba(0,208,255,0.04), transparent 6%),
+      radial-gradient(900px 400px at 95% 90%, rgba(255,45,149,0.03), transparent 6%),
+      var(--bg);
+    color:#e6f0ff;
+    -webkit-font-smoothing:antialiased;
+    -moz-osx-font-smoothing:grayscale;
+    padding:28px;
+    box-sizing:border-box;
+  }
+
+  h1{
+    margin:0 0 18px 0;
+    font-size:20px;
+    line-height:1;
+    letter-spacing:0.2px;
+    color:var(--neon-pink);
+    text-shadow: 0 0 10px rgba(255,45,149,0.18), 0 0 30px rgba(0,208,255,0.06);
+  }
+
+  .container{
+    max-width:1100px;
+    margin:0 auto;
+  }
+
+  .topbar{
+    display:flex;
+    gap:12px;
+    align-items:center;
+    margin-bottom:18px;
+  }
+
+  .subtitle{
+    color:#9fbadf;
+    font-size:13px;
+  }
+
+  /* ====== Floor / Table grid ====== */
+  .floor {
+    display:grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap:18px;
+    padding:18px;
+    border-radius:14px;
+    background: linear-gradient(180deg, rgba(255,255,255,0.02), transparent);
+    box-shadow: 0 6px 30px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.02);
+  }
+
+  /* Responsive */
+  @media (max-width:900px){
+    .floor { grid-template-columns: repeat(3, 1fr); }
+  }
+  @media (max-width:520px){
+    .floor { grid-template-columns: repeat(2, 1fr); gap:12px; }
+  }
+
+  .table-card{
+    position:relative;
+    border-radius:12px;
+    min-height:120px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background: var(--table-available);
+    backdrop-filter: blur(6px);
+    padding:12px;
+    cursor:pointer;
+    transition: transform .28s cubic-bezier(.2,.9,.3,1), box-shadow .28s;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.6), 0 0 18px rgba(0,208,255,0.02);
+    overflow:hidden;
+  }
+
+  .table-card:hover{
+    transform: translateY(-6px) scale(1.02);
+    box-shadow: 0 14px 40px rgba(0,0,0,0.66), 0 0 34px rgba(0,208,255,0.06);
+  }
+
+  .table-shape{
+    width:72px;
+    height:72px;
+    border-radius:18px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    flex-direction:column;
+    gap:6px;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.6), inset 0 -3px 12px rgba(0,0,0,0.2);
+    transition: all .26s ease;
+    background: linear-gradient(135deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+    border: 1px solid rgba(255,255,255,0.03);
+  }
+
+  .table-num{
+    font-weight:700;
+    font-size:18px;
+    color:#eaf6ff;
+    text-shadow: 0 0 6px rgba(0,208,255,0.05);
+  }
+
+  .table-cap{
+    font-size:11px;
+    color:#bcd5ec;
+  }
+
+  .status-pill{
+    position:absolute;
+    top:10px;
+    right:10px;
+    font-size:12px;
+    padding:6px 8px;
+    border-radius:999px;
+    background: linear-gradient(90deg, rgba(0,208,255,0.06), rgba(255,45,149,0.04));
+    color:#9fcbe9;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+    border:1px solid rgba(255,255,255,0.02);
+  }
+
+  /* Booked state */
+  .booked {
+    background: var(--table-booked) !important;
+    box-shadow: 0 8px 30px rgba(255,45,149,0.06), 0 0 22px rgba(255,45,149,0.06) !important;
+    border: 1px solid rgba(255,45,149,0.12);
+  }
+
+  .booked .table-shape{
+    transform: rotate(-6deg) scale(1.02);
+    box-shadow: 0 10px 30px rgba(255,45,149,0.08), inset 0 -6px 18px rgba(0,0,0,0.25);
+  }
+
+  .booked .status-pill{
+    background: linear-gradient(90deg, rgba(255,45,149,0.18), rgba(255,45,149,0.08));
+    color:#ffe7f7;
+    text-shadow: 0 0 6px rgba(255,45,149,0.06);
+  }
+
+  /* little neon glows */
+  .glow{
+    position:absolute;
+    inset:auto -40% -40% -40%;
+    pointer-events:none;
+    filter: blur(40px) saturate(140%);
+    opacity:0.12;
+  }
+
+  /* ====== Modal (popup) ====== */
+  .modal-backdrop{
+    position:fixed;
+    inset:0;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background: linear-gradient(180deg, rgba(0,0,0,0.45), rgba(0,0,0,0.6));
+    z-index:80;
+    backdrop-filter: blur(6px) saturate(120%);
+    opacity:0;
+    pointer-events:none;
+    transition: opacity .22s ease;
+  }
+  .modal-backdrop.show{
+    opacity:1;
+    pointer-events:auto;
+  }
+
+  .modal{
+    width:420px;
+    max-width:92%;
+    background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+    border-radius:14px;
+    padding:18px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.8);
+    transform: translateY(18px) scale(.98);
+    transition: transform .26s cubic-bezier(.2,.9,.3,1), opacity .22s;
+    opacity:0;
+    z-index:90;
+    border:1px solid rgba(255,255,255,0.03);
+  }
+  .modal-backdrop.show .modal{
+    transform: rotateX(0deg) translateY(0) scale(1);
+    opacity:1;
+  }
+
+  .modal h2{
+    margin:0 0 10px 0;
+    font-size:18px;
+    color:var(--neon-blue);
+    text-shadow: 0 0 10px rgba(0,208,255,0.06);
+  }
+
+  .form-row{
+    display:flex;
+    gap:10px;
+    margin-bottom:10px;
+  }
+  .form-row .input{
+    flex:1;
+    display:flex;
+    flex-direction:column;
+    gap:6px;
+  }
+  label{ font-size:12px; color:#b9d4f0; }
+  input[type="number"], input[type="date"], input[type="time"], select{
+    padding:10px 12px;
+    border-radius:10px;
+    border:1px solid rgba(255,255,255,0.04);
+    background: rgba(255,255,255,0.01);
+    color:#eaf6ff;
+    font-size:14px;
+  }
+
+  .btn-row{
+    display:flex;
+    justify-content:space-between;
+    gap:10px;
+    margin-top:12px;
+  }
+  button{
+    padding:10px 14px;
+    border-radius:10px;
+    border:0;
+    font-weight:700;
+    cursor:pointer;
+    letter-spacing:0.3px;
+    box-shadow: 0 8px 18px rgba(0,0,0,0.6);
+  }
+
+  .btn-primary{
+    background: linear-gradient(90deg, var(--neon-pink), var(--neon-blue));
+    color:white;
+    box-shadow: 0 10px 30px rgba(255,45,149,0.06), 0 0 24px rgba(0,208,255,0.03);
+    transform: translateY(0);
+  }
+
+  .btn-secondary{
+    background: transparent;
+    color:#9fbadf;
+    border:1px solid rgba(255,255,255,0.04);
+  }
+
+  /* small hint */
+  .hint {
+    font-size:12px;
+    color:#8fb6d8;
+    margin-top:8px;
+  }
+
+  /* tiny animation for the table icons */
+  @keyframes pulseAvail {
+    0% { box-shadow: 0 6px 18px rgba(0,208,255,0.02); transform: translateY(0); }
+    50% { box-shadow: 0 16px 40px rgba(0,208,255,0.04); transform: translateY(-4px); }
+    100% { box-shadow: 0 6px 18px rgba(0,208,255,0.02); transform: translateY(0); }
+  }
+
+  .table-card:not(.booked) .table-shape{ animation: pulseAvail 3.6s ease-in-out infinite; }
+
+  /* booking badge details shown on booked tables */
+  .booking-detail{
+    position:absolute;
+    bottom:8px;
+    left:10px;
+    right:10px;
+    font-size:11px;
+    padding:6px 8px;
+    border-radius:8px;
+    background: rgba(0,0,0,0.36);
+    color:#fbe6f3;
+    display:flex;
+    justify-content:space-between;
+    gap:8px;
+    align-items:center;
+    opacity:0;
+    transform: translateY(8px);
+    transition: opacity .22s, transform .22s;
+  }
+  .booked .booking-detail{ opacity:1; transform: translateY(0); }
+
+  /* footer small */
+  .footer{
+    margin-top:16px;
+    color:#7fa7d4;
+    font-size:13px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+  }
+</style>
+</head>
+<body>
+  <div class="container">
+    <div class="topbar">
+      <div>
+        <h1>ระบบจองคิวโต๊ะ — Neon Night Party</h1>
+        <div class="subtitle">คลิกที่โต๊ะเพื่อจอง (โต๊ะทั้งหมด 10 ตัว) — ธีม night / neon</div>
+      </div>
+    </div>
+
+    <div class="floor" id="floor">
+      <!-- ตารางจะถูกสร้างด้วย JS แยกเป็น 10 โต๊ะ -->
+    </div>
+
+    <div class="footer">
+      <div>สถานะ: <span id="summary">0 จอง / 10 โต๊ะ</span></div>
+      <div class="hint">ธีม: midnight neon — สีสดสว่างบนพื้นหลังมืด</div>
+    </div>
+  </div>
+
+  <!-- modal -->
+  <div class="modal-backdrop" id="backdrop" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <h2 id="modal-title">จองโต๊ะ <span id="modalTable"></span></h2>
+
+      <form id="bookingForm" onsubmit="return false;">
+        <div class="form-row">
+          <div class="input">
+            <label for="people">จำนวนคน</label>
+            <input id="people" type="number" min="1" max="30" value="2" required>
+          </div>
+          <div class="input">
+            <label for="date">วันที่จอง</label>
+            <input id="date" type="date" required>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="input">
+            <label for="time">เวลาจอง</label>
+            <input id="time" type="time" required>
+          </div>
+          <div class="input">
+            <label for="note">หมายเหตุ (ไม่บังคับ)</label>
+            <input id="note" type="text" placeholder="เช่น โต๊ะใกล้เวที">
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button type="button" class="btn-secondary" id="cancelBtn">ยกเลิก</button>
+          <button type="submit" class="btn-primary" id="confirmBtn">ยืนยันการจอง</button>
+        </div>
+        <div class="hint" style="margin-top:8px">เมื่อจองแล้ว สีโต๊ะจะเปลี่ยนเป็นแดง และแสดงสถานะ "จองแล้ว"</div>
+      </form>
+    </div>
+  </div>
+
+<script>
+/*
+  JavaScript: จัดการ UI โต๊ะ, modal, บันทึกสถานะไป localStorage
+  - สร้าง 10 โต๊ะ
+  - คลิกแล้วเปิด modal
+  - กดยืนยัน -> บันทึก และเปลี่ยนเป็น "booked"
+  - บันทึกข้อมูลใน localStorage เพื่อคงสถานะ
+*/
+
+// config
+const TOTAL_TABLES = 10;
+const STORAGE_KEY = 'neonTableBookings_v1';
+
+// load saved bookings
+let bookings = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+
+// elements
+const floor = document.getElementById('floor');
+const backdrop = document.getElementById('backdrop');
+const modalTable = document.getElementById('modalTable');
+const bookingForm = document.getElementById('bookingForm');
+const peopleInput = document.getElementById('people');
+const dateInput = document.getElementById('date');
+const timeInput = document.getElementById('time');
+const noteInput = document.getElementById('note');
+const cancelBtn = document.getElementById('cancelBtn');
+const confirmBtn = document.getElementById('confirmBtn');
+const summary = document.getElementById('summary');
+
+let activeTableId = null;
+
+// helper: format date/time for display
+function formatDate(d){
+  if(!d) return '';
+  const dt = new Date(d);
+  return dt.toLocaleDateString('th-TH');
+}
+function formatTime(t){
+  if(!t) return t;
+  // t is "HH:MM"
+  return t;
+}
+
+// create table cards
+function renderTables(){
+  floor.innerHTML = '';
+  for(let i=1;i<=TOTAL_TABLES;i++){
+    const card = document.createElement('div');
+    const id = 'T' + i;
+    card.className = 'table-card';
+    card.dataset.id = id;
+
+    // booked?
+    const bookedData = bookings[id];
+    if(bookedData){
+      card.classList.add('booked');
+    }
+
+    card.innerHTML = `
+      <div class="table-shape" aria-hidden="true">
+        <div class="table-num">โต๊ะ ${i}</div>
+        <div class="table-cap">สำหรับ 4-6 คน</div>
+      </div>
+      <div class="status-pill">${bookedData ? 'จองแล้ว' : 'ว่าง'}</div>
+      <div class="booking-detail">
+        <div>${bookedData ? (bookedData.people + ' คน') : ''}</div>
+        <div>${bookedData ? (formatDate(bookedData.date) + ' ' + formatTime(bookedData.time)) : ''}</div>
+      </div>
+      <svg class="glow" viewBox="0 0 100 100" preserveAspectRatio="none">
+        <defs>
+          <radialGradient id="g${i}" cx="50%" cy="50%">
+            <stop offset="0%" stop-color="${'${bookedData ? "#ff2d95" : "#00d0ff"}'}" stop-opacity="0.7"/>
+            <stop offset="70%" stop-color="${'${bookedData ? "#ff2d95" : "#00d0ff"}'}" stop-opacity="0.08"/>
+            <stop offset="100%" stop-color="transparent" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <rect x="-20" y="-20" width="140" height="140" fill="url(#g${i})" />
+      </svg>
+    `;
+    // click handler
+    card.addEventListener('click', ()=> openModal(id, i));
+    floor.appendChild(card);
+  }
+  updateSummary();
+}
+
+// open modal for a table
+function openModal(tableId, index){
+  activeTableId = tableId;
+  modalTable.textContent = tableId;
+  // if already booked, load data into form (view/edit not allowed? We'll show but disable confirm)
+  const data = bookings[tableId];
+  if(data){
+    peopleInput.value = data.people || 2;
+    dateInput.value = data.date || '';
+    timeInput.value = data.time || '';
+    noteInput.value = data.note || '';
+    confirmBtn.textContent = 'โต๊ะนี้ถูกจองแล้ว';
+    confirmBtn.disabled = true;
+  } else {
+    // reset form defaults
+    peopleInput.value = 2;
+    // set today's date default
+    const today = new Date();
+    const yyyy = today.getFullYear();
+    const mm = String(today.getMonth()+1).padStart(2,'0');
+    const dd = String(today.getDate()).padStart(2,'0');
+    dateInput.value = `${yyyy}-${mm}-${dd}`;
+    timeInput.value = '19:00';
+    noteInput.value = '';
+    confirmBtn.textContent = 'ยืนยันการจอง';
+    confirmBtn.disabled = false;
+  }
+  // show modal
+  backdrop.classList.add('show');
+  // trap focus: simple
+  dateInput.focus();
+}
+
+// close modal
+function closeModal(){
+  activeTableId = null;
+  backdrop.classList.remove('show');
+}
+
+// confirm booking
+function confirmBooking(){
+  if(!activeTableId) return;
+  // collect
+  const people = parseInt(peopleInput.value) || 1;
+  const date = dateInput.value;
+  const time = timeInput.value;
+  const note = noteInput.value.trim();
+
+  // basic validation
+  if(!date || !time){
+    alert('โปรดระบุวันที่และเวลา');
+    return;
+  }
+
+  // save
+  bookings[activeTableId] = {
+    people, date, time, note, createdAt: new Date().toISOString()
+  };
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(bookings));
+  renderTables();
+  closeModal();
+  // small visual confirmation
+  flashConfirm();
+}
+
+// small animation when booking done
+function flashConfirm(){
+  const el = document.querySelector(`[data-id="${activeTableId}"]`);
+  if(!el) return;
+  el.animate([
+    { transform: 'scale(1.02)', boxShadow: '0 24px 50px rgba(255,45,149,0.06)' },
+    { transform: 'scale(1)', boxShadow: '0 8px 30px rgba(255,45,149,0.03)' }
+  ], { duration:700, easing:'cubic-bezier(.2,.9,.3,1)' });
+}
+
+// cancel booking (for booked tables) - optional: remove booking
+function cancelBookingForActive(){
+  if(!activeTableId) return;
+  if(!bookings[activeTableId]) { closeModal(); return; }
+  if(!confirm('ยืนยันยกเลิกการจองโต๊ะนี้?')) return;
+  delete bookings[activeTableId];
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(bookings));
+  renderTables();
+  closeModal();
+}
+
+// update summary
+function updateSummary(){
+  const bookedCount = Object.keys(bookings).length;
+  summary.textContent = `${bookedCount} จอง / ${TOTAL_TABLES} โต๊ะ`;
+}
+
+// global click handlers
+cancelBtn.addEventListener('click', closeModal);
+backdrop.addEventListener('click', (e)=>{
+  if(e.target === backdrop) closeModal();
+});
+confirmBtn.addEventListener('click', confirmBooking);
+
+// keyboard escape to close
+document.addEventListener('keydown', (e)=>{
+  if(e.key === 'Escape') closeModal();
+});
+
+// initialize
+renderTables();
+</script>
+</body>
+</html>
